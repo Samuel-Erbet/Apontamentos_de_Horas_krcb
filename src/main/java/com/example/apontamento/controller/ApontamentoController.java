@@ -6,7 +6,6 @@ import com.example.apontamento.Entity.Funcionario;
 import com.example.apontamento.repository.ApontamentoRepository;
 import com.example.apontamento.repository.FuncionariosRepository;
 import com.example.apontamento.service.EmailService;
-import jakarta.websocket.Decoder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
@@ -16,8 +15,6 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
 import java.time.Duration;
 import java.util.List;
 
@@ -41,32 +38,35 @@ public class ApontamentoController {
                                   Model model,
                                   BindingResult result
                                   ) {
+        //vai armazenar o valor do email logado
         String emailLogado = authentication.getName();
 
+        // vai procurar o user pelo email
         Funcionario funcionario = funcionarioRepository.findByEmail(emailLogado)
                 .orElseThrow(() -> new RuntimeException("erro ao buscar funcionário"));
 
+        // vai armazenar o gestor
         Funcionario gestor = funcionario.getGestor();
 
+        // valores de unidade e data
         var unidade = list.getItens().get(0).getUnidade();
         var data = list.getItens().get(0).getData();
 
+        // se unidade e data forem deixadas vazias ele não conseguira salvar o form
         if (unidade == null || unidade.isBlank() || data == null) {
             model.addAttribute("error", "preencha a UNIDADE e a DATA ");
             return "index";
         }
 
+        // vai guardar os apontamentos em uma váriavel
         List<Apontamentos> itensParaSalvar = list.getItens().stream()
-                .filter(ap -> ap.getCodigoParada() != null && !ap.getCodigoParada().isBlank())
                 .toList();
 
-        if (itensParaSalvar.isEmpty()) {
-            model.addAttribute("error", "Preencha pelo menos 4 tarefas na lista abaixo.");
-            return "index";
-        }
 
+        // valor que representa a soma de horas que o usuário preenche
         double totalMinutos = 0;
 
+        // vai percorrer cada linha que o user preencheu e vai fazer as validações
         for (Apontamentos ap : itensParaSalvar) {
             ap.setUnidade(unidade);
             ap.setData(data);
@@ -87,9 +87,11 @@ public class ApontamentoController {
                 return "index";
             }
 
+            // vai somar as horas totais do usuário e vai converter para minuto
             totalMinutos += Duration.between(ap.getHorarioInicio(), ap.getHorarioFim()).toMinutes();
         }
 
+        // se o total de horas for menor que 480 retorna para o form
         if (totalMinutos < 480) {
             model.addAttribute("error", "A soma das horas deu " + totalMinutos + " min. Precisa de pelo menos 480 (8h)");
             model.addAttribute("apontamentos", list);
@@ -98,20 +100,14 @@ public class ApontamentoController {
 
 
         //salva as informações e envia o email
-        System.out.println("1. Total de itens na lista original: " + list.getItens().size());
-        System.out.println("2. Itens que passaram no filtro: " + itensParaSalvar.size());
-        if (!itensParaSalvar.isEmpty()) {
-            System.out.println("3. Descrição do primeiro item: " + itensParaSalvar.get(0).getDescricao());
-        }
         repository.saveAll(itensParaSalvar);
         validateEmail(gestor, list);
-
 
 
         return "redirect:/success";
     }
 
-
+    // página que o user será enviado caso de certo
     @GetMapping("/success")
     public String sucesso(){
         return "success";
@@ -122,7 +118,9 @@ public class ApontamentoController {
     //  valida se o gestor existe
     public void validateEmail(Funcionario gestor, ApontamentosForm list){
         if(gestor != null){
+
             String emailGestor = gestor.getEmail();
+
             // valida se o seu email é válido
             if(emailGestor != null && emailGestor.contains("@")){
                 try {

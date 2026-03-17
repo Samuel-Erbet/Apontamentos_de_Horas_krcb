@@ -144,75 +144,81 @@ document.addEventListener("DOMContentLoaded", function() {
     form.onsubmit = function(e) {
         let temErro = false;
 
+        // Limpa todos os erros antes de validar
         document.querySelectorAll(".error-msg").forEach(span => span.innerText = "");
 
+        // Validação de Unidade e Data (campos globais que estão no índice [0])
         const unidadeInput = document.querySelector("[name='itens[0].unidade']");
         const dataInput = document.querySelector("[name='itens[0].data']");
 
-        if (!unidadeInput.value.trim()) {
+        if (unidadeInput && !unidadeInput.value.trim()) {
             unidadeInput.nextElementSibling.innerText = "Unidade obrigatória";
             temErro = true;
         }
-        if (!dataInput.value) {
+        if (dataInput && !dataInput.value) {
             dataInput.nextElementSibling.innerText = "Data obrigatória";
             temErro = true;
         }
 
+        //Validação das Linhas de Tarefas
         let linhas = document.querySelectorAll(".line-tasks");
-        let preencheuPeloMenosUm = false;
+        let preencheuPeloMenosUmaLinha = false;
 
         linhas.forEach((linha) => {
-            const codigo = linha.querySelector("input[name*='.codigoParada']");
+            // O código de parada é um SELECT, não INPUT
+            const codigo = linha.querySelector("select[name*='.codigoParada']");
             const os = linha.querySelector("input[name*='.numeroOs']");
             const desc = linha.querySelector("input[name*='.descricao']");
             const inicio = linha.querySelector("input[name*='.horarioInicio']");
             const fim = linha.querySelector("input[name*='.horarioFim']");
 
-            if (codigo.value) {
-                preencheuPeloMenosUm = true;
+            // Se o usuário selecionou um código, a linha toda torna-se obrigatória
+            if (codigo && codigo.value !== "") {
+                preencheuPeloMenosUmaLinha = true;
 
-                if (!desc.value.trim()) {
+                if (desc && !desc.value.trim()) {
                     desc.nextElementSibling.innerText = "Informe a descrição";
                     temErro = true;
                 }
-                if (!inicio.value) {
+                if (inicio && !inicio.value) {
                     inicio.nextElementSibling.innerText = "Início vazio";
                     temErro = true;
                 }
-                if (!fim.value) {
+                if (fim && !fim.value) {
                     fim.nextElementSibling.innerText = "Fim vazio";
                     temErro = true;
-                } else if (inicio.value && inicio.value >= fim.value) {
+                } else if (inicio.value && fim.value && inicio.value >= fim.value) {
                     fim.nextElementSibling.innerText = "Fim deve ser maior";
                     temErro = true;
                 }
-                if (codigo.value === "1b" && !os.value.trim()) {
+
+                // Validação específica para OS
+
+                if (codigo.value === "1B" && os && !os.value.trim()) {
                     os.nextElementSibling.innerText = "OS obrigatória";
                     temErro = true;
                 }
             }
         });
 
-        // o user não pode ter menos que 4 linhas de tarefa
-        if (!preencheuPeloMenosUm) {
-            alert("Preencha pelo menos uma tarefa completa.");
+        if (!preencheuPeloMenosUmaLinha) {
+            alert("Selecione pelo menos um código de parada e preencha a tarefa.");
             temErro = true;
         }
 
-        // se ele não passar nas validações o user não conseguirá enviar o formulário
         if (temErro) {
             e.preventDefault();
+            // Scroll suave até o primeiro erro encontrado
             const primeiroErro = document.querySelector(".error-msg:not(:empty)");
-            if (primeiroErro) primeiroErro.scrollIntoView({ behavior: 'smooth', block: 'center'});
+            if (primeiroErro) {
+                primeiroErro.scrollIntoView({ behavior: 'smooth', block: 'center'});
+            }
         } else {
-
-        // se for valido o formulário ele n vai poder clicar no botão de enviar de novo, para evitar enviar os
-        // mesmos valores de novo
-        const btn = document.querySelector(".button");
-        btn.innerText = "Enviando...";
-        btn.style.opacity = "0.5";
-        btn.disabled = true;
+            // Feedback visual de envio
+            const btn = document.querySelector(".button");
+            btn.innerText = "Enviando...";
+            btn.style.opacity = "0.5";
+            btn.disabled = true;
         }
     };
-
 });

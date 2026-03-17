@@ -1,9 +1,7 @@
 package com.example.apontamento.service;
 
-import brevo.ApiClient;
 import com.example.apontamento.Entity.Apontamentos;
 import com.example.apontamento.Entity.ApontamentosForm;
-import com.example.apontamento.Entity.Funcionario;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -19,31 +17,38 @@ import java.util.Map;
 @Service
 public class EmailService {
 
+    // chave da api que envia o email
     @Value("${BREVO_API_KEY}")
     private String apiKey;
 
     @Async
     public void enviarEmail(ApontamentosForm form, String emailGestor) {
 
+        // valida o email do gestor
         if (emailGestor == null || emailGestor.trim().isEmpty() || !emailGestor.contains("@")) {
             System.err.println("O e-mail do gestor está inválido, Valor recebido: [" + emailGestor + "]");
             return;
         }
 
+        // salva a url da api
         String url = "https://api.brevo.com/v3/smtp/email";
         RestTemplate restTemplate = new RestTemplate();
 
+        // cria um objeto que salva as informações do cabeçalho de requisição
         HttpHeaders headers = new HttpHeaders();
+
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.set("api-key", apiKey);
 
+        // vai salvar algumas infos para enviar o email
         String nomeFuncionario = form.getFuncionario().getNome();
         String dataTitulo = form.getItens().isEmpty() ? "N/A" : form.getItens().get(0).getData().toString();
 
         // Montando as linhas da tabela que o user preencheu
         StringBuilder linhasTabela = new StringBuilder();
         for (Apontamentos item : form.getItens()) {
-            linhasTabela.append(String.format("""
+            linhasTabela.append(String.format(
+                """
                 <tr>
                     <td style="border: 1px solid #ddd; padding: 8px;">%s</td>
                     <td style="border: 1px solid #ddd; padding: 8px;">%s</td>

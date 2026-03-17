@@ -15,21 +15,27 @@ import org.springframework.security.web.SecurityFilterChain;
 public class WebSecurityConfig {
 
 
-
+    // lógica responsável pelo login
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
 
         http
-
+                // autoriza as seguintes rotas aos users
                 .authorizeHttpRequests((requests) -> requests
-                        .requestMatchers("/apontamentos/visualizar/**").hasRole("ADMIN")
                         .requestMatchers("/favicon.ico","/login","/css/**","/js/**").permitAll()
                         .anyRequest().authenticated()
                 )
+                // define a rota de pagina caso login funcione
                 .formLogin((form) -> form
                         .loginPage("/login")
                         .defaultSuccessUrl("/menu", true)
                         .permitAll()
+                )
+                // permite somente uma sessão por conta
+                .sessionManagement(session -> session
+                        .invalidSessionUrl("/login?expired")
+                        .maximumSessions(1)
+                        .expiredUrl("/login?expired")
                 )
                 .logout(LogoutConfigurer::permitAll);
 

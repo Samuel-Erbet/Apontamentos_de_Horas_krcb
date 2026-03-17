@@ -12,6 +12,7 @@ public class FlywayConfig {
     @Autowired
     private DataSource dataSource;
 
+    // CONFIG DO FLYWAY QUE VAI SER RESPONSÁVEL PELAS MIGRATIONS
     @PostConstruct
     public void migrate() {
         Flyway flyway = Flyway.configure()
