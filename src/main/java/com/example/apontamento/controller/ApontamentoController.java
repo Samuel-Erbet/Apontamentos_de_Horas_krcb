@@ -101,7 +101,7 @@ public class ApontamentoController {
 
         //salva as informações e envia o email
         repository.saveAll(itensParaSalvar);
-        validateEmail(gestor, list);
+        // validateEmail(gestor, list);
 
 
         return "redirect:/success";

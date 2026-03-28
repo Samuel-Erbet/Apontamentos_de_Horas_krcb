@@ -1,0 +1,1 @@
+create index idx_data_unidade on apontamentos (data,unidade);
