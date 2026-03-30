@@ -167,6 +167,7 @@ document.addEventListener("DOMContentLoaded", function() {
         linhas.forEach((linha) => {
             // O código de parada é um SELECT, não INPUT
             const codigo = linha.querySelector("select[name*='.codigoParada']");
+
             const os = linha.querySelector("input[name*='.numeroOs']");
             const desc = linha.querySelector("input[name*='.descricao']");
             const inicio = linha.querySelector("input[name*='.horarioInicio']");
@@ -198,6 +199,8 @@ document.addEventListener("DOMContentLoaded", function() {
                     os.nextElementSibling.innerText = "OS obrigatória";
                     temErro = true;
                 }
+            } else{
+                codigo.nextElementSibling.innerText = "Codigo de parada obrigatório"
             }
         });
 

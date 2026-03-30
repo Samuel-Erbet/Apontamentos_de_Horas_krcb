@@ -1,10 +1,8 @@
 # Versão 2.0 - Apontamentos Online
 
----
 
 ## 1. Descrição 
 
----
 
 Este projeto é um formulário que serve para a utilização de apontamentos de hora 
 para oficinas. O intuito dele é otimizar um processo reduzindo a utilização de folhas de papel e facilitar 
@@ -12,7 +10,6 @@ o acesso a essas informações, além de evitar perda de dados importantes.
 
 ## 2. Por quê usar?
 
----
 
 * Permite otimizar seu tempo para tarefas mais importantes dentro de uma oficina.
 * Reduz a quantidade de papel consumida, o que é benéfico para seu bolso e para o meio ambiente.
@@ -22,7 +19,6 @@ grandemente a perca de dados.
 
 ## 3. Funcionalidades
 
----
 
 * Sistema de login
 * Possibilidade de consultar os apontamentos feitos
@@ -32,7 +28,6 @@ grandemente a perca de dados.
 
 ## 4. Tecnologias
 
----
 
 Esse projeto foi construído utilizando as seguintes tecnologias:
 * linguagens: 
@@ -56,7 +51,6 @@ Esse projeto foi construído utilizando as seguintes tecnologias:
 
 ## 5. Pré-requisitos
 
----
 
 Pré requisitos de versão das tecnologias usadas.
 
@@ -104,23 +98,101 @@ batem com os critérios:
 
 
 ```
-    let
+    ---
+Sub GerarRelatorioSimples()
+    Dim conn As Object, rs As Object
+    Dim dataInicio As String, dataFim As String, unidade As String
+    Dim sql As String, strConn As String
+    
+    Application.Cursor = xlWait
 
-    FiltroTabela = Excel.CurrentWorkbook(){[Name="Filtros"]}[Content],
-    LocalidadeAlvo = Text.Lower(Text.From(FiltroTabela{0}[localidade])),
-    DataInicio = Date.From(FiltroTabela{0}[data inicio]),
-    DataFim = Date.From(FiltroTabela{0}[data fim]),
+    On Error Resume Next
+    dataInicio = Format(Sheets("MENU").Range("A2").Value, "yyyy-mm-dd")
+    dataFim = Format(Sheets("MENU").Range("B2").Value, "yyyy-mm-dd")
+    unidade = Sheets("MENU").Range("C2").Value
+    On Error GoTo 0
 
-    Fonte = MySQL.Database("gondola.proxy.rlwy.net:39699", "railway", [ReturnSingleDatabase=true]),
-    TabelaBanco = Fonte{[Schema="railway", Item="apontamentos"]}[Data],
+    If dataInicio = "" Or dataFim = "" Or unidade = "" Then
+        Application.Cursor = xlDefault
+        MsgBox "Por favor, preencha as DATAS e a UNIDADE antes de gerar!", vbExclamation, "Atenção"
+        Exit Sub
+    End If
 
-    DadosFiltrados = Table.SelectRows(TabelaBanco, each 
-        (Text.Lower([unidade]) = LocalidadeAlvo) and 
-        (Date.From([data]) >= DataInicio) and 
-        (Date.From([data]) <= DataFim)
-    )
-    in
-        DadosFiltrados
+    Set conn = CreateObject("ADODB.Connection")
+    Set rs = CreateObject("ADODB.Recordset")
+    
+    'PREENCHA AQUI EM BAIXO COM AS INFORMAÇÕES DO BANCO DE DADOS 
+    strConn = "DRIVER={MySQL ODBC 9.6 Unicode Driver};" & _
+              "SERVER=XXXXXXX;" & _
+              "PORT=XXXXX;" & _
+              "DATABASE=XXXXX;" & _
+              "USER=XXXXXX;" & _
+              "PASSWORD=XXXXX;" & _
+              "OPTION=3;"
+
+    On Error GoTo ErroConexao
+    conn.Open strConn
+
+    sql = "SELECT data, funcionario_matricula, unidade, numero_os, descricao, " & _
+          "horario_inicio, horario_fim, codigo_parada " & _
+          "FROM apontamentos " & _
+          "WHERE DATE(data) >= '" & dataInicio & "' AND DATE(data) <= '" & dataFim & "'"
+    
+    If UCase(Trim(unidade)) <> "TODAS" Then
+        sql = sql & " AND UPPER(TRIM(unidade)) = '" & UCase(Trim(unidade)) & "'"
+    End If
+    
+    sql = sql & " ORDER BY data ASC, horario_inicio ASC"
+
+    With Sheets("RELATORIO")
+        .Cells.Clear
+        
+        ' Cursor do lado do cliente para garantir que todos os dados cheguem ao Excel
+        rs.CursorLocation = 3 
+        rs.Open sql, conn
+        
+        ' Verifica se a busca trouxe resultados
+        If rs.EOF Then
+            Application.Cursor = xlDefault
+            MsgBox "Nenhum apontamento encontrado para este período/unidade.", vbInformation, "Busca Vazia"
+            GoTo FecharConexao
+        End If
+
+        ' Inserir Cabeçalhos (Nomes das colunas do Banco)
+        Dim j As Integer
+        For j = 0 To rs.Fields.Count - 1
+            .Cells(1, j + 1).Value = UCase(rs.Fields(j).Name)
+        Next j
+        
+        ' Colar os dados a partir da linha 2
+        .Range("A2").CopyFromRecordset rs
+        
+        ' Formatação Automática (Estilo Profissional)
+        .Columns.AutoFit
+        .Range("A1").CurrentRegion.Borders.LineStyle = 1
+        .Range("A1:H1").Interior.Color = RGB(15, 76, 110) ' Azul do botão
+        .Range("A1:H1").Font.Color = RGB(255, 255, 255) ' Branco
+        .Range("A1:H1").Font.Bold = True
+    End With
+
+    Application.Cursor = xlDefault
+    MsgBox "Relatório gerado com sucesso!", vbInformation, "Sistema KRCB"
+
+FecharConexao:
+    If rs.State = 1 Then rs.Close
+    If conn.State = 1 Then conn.Close
+    Application.Cursor = xlDefault
+    Exit Sub
+
+ErroConexao:
+    Application.Cursor = xlDefault
+    MsgBox "Erro de Conexão: " & Err.Description, vbCritical, "Erro de Banco"
+    If Not conn Is Nothing Then
+        If conn.State = 1 Then conn.Close
+    End If
+End Sub
+
+
 
 ```
 

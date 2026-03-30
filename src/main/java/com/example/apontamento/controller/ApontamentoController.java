@@ -7,7 +7,6 @@ import com.example.apontamento.repository.ApontamentoRepository;
 import com.example.apontamento.repository.FuncionariosRepository;
 import com.example.apontamento.service.EmailService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -30,7 +29,10 @@ public class ApontamentoController {
     @Autowired
     private FuncionariosRepository funcionarioRepository;
 
-    @Value("${EMAIL_USER_RECEIVER}") String destinatario;
+    // lista das validações do strategy
+    @Autowired
+    private List<ValidationApontamentos> validacoes;
+
 
     @PostMapping("apontamentos/form/save")
     public String saveAPontamento(@ModelAttribute("apontamentos") ApontamentosForm list,
@@ -67,44 +69,37 @@ public class ApontamentoController {
         double totalMinutos = 0;
 
         // vai percorrer cada linha que o user preencheu e vai fazer as validações
-        for (Apontamentos ap : itensParaSalvar) {
-            ap.setUnidade(unidade);
-            ap.setData(data);
-            ap.setFuncionario(funcionario);
+        try {
+            for (Apontamentos ap : itensParaSalvar) {
+                for (ValidationApontamentos validacao : validacoes) {
+                    // vai pular a validacao dos minutos porque ela pode ser validada no final
+                        validacao.validate(ap);
+                }
 
-            if (ap.getDescricao() == null || ap.getDescricao().isBlank()) {
-                model.addAttribute("error", "Faltou a descrição em uma das tarefas");
-                return "index";
+                // Atribuições básicas
+                ap.setUnidade(unidade);
+                ap.setData(data);
+                ap.setFuncionario(funcionario);
+
+                // Soma os minutos para a validação final
+                totalMinutos += Duration.between(ap.getHorarioInicio(), ap.getHorarioFim()).toMinutes();
             }
 
-            if (ap.getHorarioInicio() == null || ap.getHorarioFim() == null) {
-                model.addAttribute("error", "Preencha os horários de início e fim");
-                return "index";
+            // se o total de horas for menor que 480 retorna para o form
+            if (totalMinutos < 480) {
+                throw new RuntimeException("A soma das horas deu " + totalMinutos + " min. Precisa de pelo menos 480 (8h)");
             }
 
-            if (ap.getHorarioInicio().isAfter(ap.getHorarioFim())) {
-                model.addAttribute("error", "Horário de início não pode ser maior que o fim");
-                return "index";
-            }
+            // vai salvar se passar na validação
+            repository.saveAll(itensParaSalvar);
+            validateEmail(gestor, list);
+            return "redirect:/success";
 
-            // vai somar as horas totais do usuário e vai converter para minuto
-            totalMinutos += Duration.between(ap.getHorarioInicio(), ap.getHorarioFim()).toMinutes();
-        }
-
-        // se o total de horas for menor que 480 retorna para o form
-        if (totalMinutos < 480) {
-            model.addAttribute("error", "A soma das horas deu " + totalMinutos + " min. Precisa de pelo menos 480 (8h)");
+        } catch (RuntimeException e) {
+            model.addAttribute("error", e.getMessage());
             model.addAttribute("apontamentos", list);
             return "index";
         }
-
-
-        //salva as informações e envia o email
-        repository.saveAll(itensParaSalvar);
-        // validateEmail(gestor, list);
-
-
-        return "redirect:/success";
     }
 
     // página que o user será enviado caso de certo

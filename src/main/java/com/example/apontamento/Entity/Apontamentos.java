@@ -18,7 +18,7 @@ public class Apontamentos {
     private Funcionario funcionario ;
 
     @Column(nullable = false)
-    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate data;
 
     @Column(nullable = false)

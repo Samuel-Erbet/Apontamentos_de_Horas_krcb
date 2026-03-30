@@ -18,6 +18,9 @@ public class GlobalExceptionsHandler {
         return "redirect:/index";
     }
 
+
+
+
     // valida se houve algum erro no banco de dados
     @ExceptionHandler(Exception.class)
     public String handleGeneralException(Exception ex, Model model){
