@@ -1,4 +1,4 @@
-# Apontamentos KRCB Online
+# Apontamentos_de_Horas_KRCB
 
 
 ## 1. Descrição 
@@ -216,5 +216,3 @@ Após a configuração inicial, o processo de uso é imediato: o usuário altera
 clica em Atualizar. O sistema processa a requisição na nuvem e retorna o relatório filtrado instantaneamente, garantindo
 uma análise rápida, segura e sem burocracia técnica.
 
-# Apontamentos_de_Horas_krcb
-# Apontamentos_de_Horas_krcb
