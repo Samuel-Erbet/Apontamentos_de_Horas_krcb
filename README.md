@@ -217,3 +217,4 @@ clica em Atualizar. O sistema processa a requisição na nuvem e retorna o relat
 uma análise rápida, segura e sem burocracia técnica.
 
 # Apontamentos_de_Horas_krcb
+# Apontamentos_de_Horas_krcb
