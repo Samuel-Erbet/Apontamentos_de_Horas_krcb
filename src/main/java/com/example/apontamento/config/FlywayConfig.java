@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import jakarta.annotation.PostConstruct;
 import javax.sql.DataSource;
 
+//
 @Configuration
 public class FlywayConfig {
 

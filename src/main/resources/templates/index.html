@@ -2,7 +2,7 @@
 <html xmlns:th="http://thymeleaf.org">
 <head>
     <meta charset="UTF-8" name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Apontamentos</title>
+    <title>Apontamentos KRCB</title>
     <script th:src="@{/js/script.js}" defer></script>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
@@ -11,7 +11,7 @@
 
 <form id="form" th:action="@{/apontamentos/form/save}" th:object="${apontamentos}" method="post" autocomplete="off">
 
-    <h1 id="title">Apontamentos</h1>
+    <h1 id="title">Apontamentos KRCB</h1>
     <div class="questions">
         <input type="hidden" th:field="*{funcionario.nome}">
         <input type="hidden" th:field="*{funcionario.matricula}">
@@ -152,8 +152,7 @@
                 <button class="lineButtonAdd" type="button" onclick="adicionarHora()">adicionar</button>
                 <button class="lineButtonRemove" type="button" onclick="removerHora(this)">remover</button>
             </div>
-            <div class="container-buttons">
-            </div>
+
         </div>
 
         <div class="line-tasks" id="linha-1">

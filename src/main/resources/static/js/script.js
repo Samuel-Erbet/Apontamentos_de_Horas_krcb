@@ -97,9 +97,11 @@ function adicionarHora() {
             <input class="form-control" type="time" name="itens[${contador}].horarioFim">
             <span class="error-msg" style="color: red; font-size: 0.7rem; display: block;"></span>
         </div>
+        <div class="container-buttons">
+            <button class="lineButtonAdd" type="button" onclick="adicionarHora()">adicionar</button>
+            <button class="lineButtonRemove" type="button" onclick="removerHora(this)">remover</button>
+        </div>
 
-        <button class="lineButtonAdd" type="button" onclick="adicionarHora()">adicionar</button>
-        <button class="lineButtonRemove" type="button" onclick="removerHora(this)">remover</button>
     `;
 
     container.appendChild(novaLinha);
